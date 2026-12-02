@@ -2,7 +2,7 @@ import { Entity, PrimaryColumn, ManyToOne, JoinColumn } from "typeorm";
 import UserEntity from "@/models/entities/UserEntity.js";
 import ClassEntity from "@/models/entities/ClassEntity.js";
 
-@Entity({name: "UserClassEntity"})
+@Entity({name: "UserClass"})
 export default class UserClassEntity {
     @PrimaryColumn({type: "int", name: "userId" })
     userId!: number;

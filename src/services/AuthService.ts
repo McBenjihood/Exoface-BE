@@ -89,10 +89,8 @@ export async function verifyUserRegister(res: Response, email: string, otp: stri
                         await bcrypt.hash(password, 10),
                         provUserEntity.role,
                     );
-                    console.log(userEntity);
                     await transactionalEntityManager.save(userEntity);
                     await transactionalEntityManager.remove(provUserEntity);
-                    console.log(userEntity);
 
 
 
