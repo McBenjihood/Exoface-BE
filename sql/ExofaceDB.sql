@@ -40,6 +40,7 @@ CREATE TABLE Vm
     name   VARCHAR(50),
     moduleid INT,
     userId INT,
+    diskSize INT,
     FOREIGN KEY (userId) REFERENCES User (userId) ON DELETE CASCADE,
     FOREIGN KEY (moduleid) REFERENCES  Module (moduleId) ON DELETE  CASCADE
 );

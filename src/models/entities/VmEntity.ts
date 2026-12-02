@@ -16,6 +16,9 @@ export default class VmEntity {
     @Column({ type: "int", name: "moduleId" })
     moduleId!: number;
 
+    @Column({ type: "int", name: "diskSize" })
+    diskSize!: number;
+
     @ManyToOne(() => UserEntity, (user) => user.vms, { onDelete: "CASCADE" })
     @JoinColumn({ name: "userId" })
     user!: UserEntity;
