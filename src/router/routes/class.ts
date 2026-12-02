@@ -1,7 +1,7 @@
-import express, { Router } from "express";
+    import express, { Router } from "express";
 import type { Request, Response } from "express";
 import {authenticateJwt, requireRole} from "@/middleware/authMiddleware.js"
-import {getClasses, findOrCreateClass, getStudentsOfClass} from "@/services/ClassesService.js";
+import {getClasses, findOrCreateClass, getStudentsOfClass, deleteClassWithItsStudents} from "@/services/ClassesService.js";
 import {addModule} from "@/services/ModuleService.js";
 
 const router = Router();
@@ -37,7 +37,24 @@ router.get("/:name/students", requireRole("teacher","admin"), async (req: Reques
         return res.status(500).json({ error: "Lernende konnten nicht geladen werden." });
     }
 });
+router.use(authenticateJwt);
+router.delete("/deleteclasses", requireRole("admin","teacher"), async (req: Request, res: Response)=> {
+    try {
+        const className = req.body;
+        console.log(className.classname);
+        if (!className) {
+            return res.status(400).json({ error: "Body Leer" });
+        }
+        await deleteClassWithItsStudents(className.classname);
+        return res.status(200).json({ message: `Klasse ${className.classname} gelöscht.` });
 
+        } catch (e: any) {
+            console.error(e);
+        return res.status(500).json({ error: e.message });
+        }
+
+
+});
 
 
 

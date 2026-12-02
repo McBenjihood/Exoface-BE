@@ -4,8 +4,11 @@ import { In } from "typeorm";
 import ClassEntity from "@/models/entities/ClassEntity.js";
 import UserEntity from "@/models/entities/UserEntity.js";
 import ProvisionalUserEntity, {UserRole} from "@/models/entities/ProvisionalUserEntity.js";
+import UserClassEntity from "@/models/entities/UserClassEntity.js";
 
 const ClassRepository = AppDataSource.getRepository(ClassEntity);
+const UserClassRepository = AppDataSource.getRepository(UserClassEntity);
+const UserRepository = AppDataSource.getRepository(UserEntity);
 
 export async function getClasses() {
     try {
@@ -29,12 +32,36 @@ export async function findOrCreateClass(className: string) {
             classEntity = new ClassEntity();
             classEntity.name = className;
             await ClassRepository.save(classEntity);
-            console.log(`Klasse ${className} erfolgreich in DB gespeichert!`);
+            console.log(`Klasse ${className} gespeichert`);
         }
         return classEntity;
     } catch (e) {
         console.error(`Fehler bei findOrCreateClass für ${className}:`, e);
         throw e;
+    }
+
+}
+export async function deleteClassWithItsStudents(className: string)
+{
+    try
+    {
+        let classEntity = await ClassRepository.findOneBy({ name: className });
+        console.log(classEntity);
+        if(classEntity) {
+            const userClassEntries = await UserClassRepository.find({
+                where: { classId: classEntity.classId },
+                select: { userId: true }
+            });
+            const userIds = userClassEntries.map(entry => entry.userId);
+            await UserClassRepository.delete({ classId: classEntity.classId });
+            if (userIds.length > 0) {
+                await UserRepository.delete(userIds);
+            }
+            await ClassRepository.remove(classEntity);
+        }
+
+    } catch (e) {
+        console.error(e);
     }
 
 }

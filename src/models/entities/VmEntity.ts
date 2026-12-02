@@ -1,5 +1,6 @@
 import { Entity, PrimaryColumn, Column, ManyToOne, JoinColumn } from "typeorm";
 import UserEntity from "@/models/entities/UserEntity.js";
+import ModuleEntity from "@/models/entities/ModuleEntity.js";
 
 @Entity({ name: "Vm" })
 export default class VmEntity {
@@ -12,7 +13,14 @@ export default class VmEntity {
     @Column({ type: "int", name: "userId" })
     userId!: number;
 
+    @Column({ type: "int", name: "moduleId" })
+    moduleId!: number;
+
     @ManyToOne(() => UserEntity, (user) => user.vms, { onDelete: "CASCADE" })
     @JoinColumn({ name: "userId" })
     user!: UserEntity;
+
+    @ManyToOne(() => ModuleEntity, (modules) => modules.vms, { onDelete: "CASCADE" })
+    @JoinColumn({ name: "moduleId" })
+    modules!: ModuleEntity;
 }
