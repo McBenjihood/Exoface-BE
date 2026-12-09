@@ -87,7 +87,7 @@ CREATE TABLE ProvisionalUser
 CREATE TABLE SSHKeys
 (
     sshkeyId    INT AUTO_INCREMENT PRIMARY KEY,
-    userId      INT UNSIGNED NOT NULL UNIQUE,
+    userId      INT NOT NULL UNIQUE,
     name        VARCHAR(50) NOT NULL,
     publickey   TEXT NOT NULL,
     privatekey  TEXT NOT NULL,
