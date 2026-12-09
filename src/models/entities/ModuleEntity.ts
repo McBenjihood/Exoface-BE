@@ -1,6 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm";
 import ClassModuleEntity from "@/models/entities/ClassModuleEntity.js";
 import UserModuleEntity from "@/models/entities/UserModuleEntity.js";
+import VmEntity from "@/models/entities/VmEntity.js";
 
 @Entity({name: "Module"})
 export default class ModuleEntity {
@@ -18,4 +19,7 @@ export default class ModuleEntity {
 
     @OneToMany(() => UserModuleEntity, (um) => um.module)
     userModules!: UserModuleEntity[];
+
+    @OneToMany(() => VmEntity, (vm) => vm.user)
+    vms!: VmEntity[];
 }

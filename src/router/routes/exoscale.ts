@@ -1,9 +1,18 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
-import {createVm, getInstanceTypes, getTemplates, getVmList, resetVm, startVm, stopVm} from "@/services/VmService.js";
+import {
+    createVm,
+    getInstanceTypes,
+    getTemplates,
+    getVms,
+    resetVm,
+    startVm,
+    stopVm
+} from "@/services/VmService.js";
 import {authenticateJwt, requireRole} from "@/middleware/authMiddleware.js";
 import {ServiceError} from "@/errors/ServiceError.js";
 import {exoscaleClient} from "@/services/VmService.js";
+import type {GetVmsQuery} from "@/interfaces/VmInterfaces.js";
 
 const router = Router();
 
@@ -42,10 +51,14 @@ router.get("/templates", requireRole("teacher", "admin"), async (req: Request, r
 
 router.post("/create", requireRole("teacher", "admin"), async (req: Request, res: Response) => {
     try {
-        const { targetUserId, name, templateId, instanceTypeId, diskSize } = req.body;
+        const { targetUserId, targetModuleId, name, templateId, instanceTypeId, diskSize } = req.body;
 
         if (!targetUserId || typeof targetUserId !== "number") {
             return res.status(400).json({ error: "Ein gültiger Empfänger ist erforderlich." });
+        }
+
+        if (!targetModuleId || typeof targetModuleId !== "number") {
+            return res.status(400).json({ error: "Ein gültiges Module ist erforderlich." });
         }
 
         if (!name || typeof name !== "string" || name.trim().length === 0) {
@@ -70,6 +83,7 @@ router.post("/create", requireRole("teacher", "admin"), async (req: Request, res
 
         const vm = await createVm({
             targetUserId: targetUserId,
+            targetModuleId: targetModuleId,
             name: name.trim(),
             templateId,
             instanceTypeId,
@@ -89,13 +103,15 @@ router.post("/create", requireRole("teacher", "admin"), async (req: Request, res
     }
 });
 
-
-router.get("/vms", requireRole("teacher", "admin"), async (req: Request, res: Response) => {
+router.get("/vms", async (req: Request<{}, {}, {}, GetVmsQuery>, res: Response) => {
     try {
-        const vms = await getVmList();
+        const vms = await getVms(req.user!, req.query);
         return res.status(200).json({ vms });
     } catch (error: any) {
-        console.error("Unhandled error in GET /api/exoscale/vms:", error);
+        if (error instanceof ServiceError) {
+            return res.status(error.status).json({ error: error.message });
+        }
+        console.error("Unhandled error in GET /api/vms:", error);
         return res.status(500).json({ error: "Ein interner Serverfehler ist aufgetreten." });
     }
 });
@@ -147,7 +163,6 @@ router.put("/:uuid/start", async (req: Request<{ uuid: string }>, res: Response)
         return res.status(500).json({ error: "Ein interner Serverfehler ist aufgetreten." });
     }
 });
-
 
 router.put("/:uuid/stop",async (req: Request<{ uuid: string }>, res: Response) => {
     try{
