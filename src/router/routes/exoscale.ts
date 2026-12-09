@@ -1,18 +1,9 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
-import {
-    createVm,
-    getInstanceTypes,
-    getTemplates,
-    getVms,
-    resetVm,
-    startVm,
-    stopVm
-} from "@/services/VmService.js";
+import { createVm, getInstanceTypes, getTemplates, getVms, resetVm, startVm, stopVm } from "@/services/VmService.js";
 import {authenticateJwt, requireRole} from "@/middleware/authMiddleware.js";
 import {ServiceError} from "@/errors/ServiceError.js";
 import {exoscaleClient} from "@/services/VmService.js";
-import type {GetVmsQuery} from "@/interfaces/VmInterfaces.js";
 
 const router = Router();
 
@@ -30,7 +21,7 @@ router.get("/types", requireRole("teacher", "admin"), async (req: Request, res: 
             return res.status(error.status).json({ error: error.message });
         }
 
-        console.error("Unhandled error in GET /api/vms/types:", error);
+        console.error("Unhandled error in GET /api/exoscale/types:", error);
         return res.status(500).json({ error: "Ein interner Serverfehler ist aufgetreten." });
     }
 });
@@ -44,7 +35,7 @@ router.get("/templates", requireRole("teacher", "admin"), async (req: Request, r
             return res.status(error.status).json({ error: error.message });
         }
 
-        console.error("Unhandled error in GET /api/vms/templates:", error);
+        console.error("Unhandled error in GET /api/exoscale/templates:", error);
         return res.status(500).json({ error: "Ein interner Serverfehler ist aufgetreten." });
     }
 });
@@ -57,7 +48,7 @@ router.post("/create", requireRole("teacher", "admin"), async (req: Request, res
             return res.status(400).json({ error: "Ein gültiger Empfänger ist erforderlich." });
         }
 
-        if (!targetModuleId || typeof targetModuleId !== "number") {
+        if (!targetUserId || typeof targetUserId !== "number") {
             return res.status(400).json({ error: "Ein gültiges Module ist erforderlich." });
         }
 
@@ -85,9 +76,9 @@ router.post("/create", requireRole("teacher", "admin"), async (req: Request, res
             targetUserId: targetUserId,
             targetModuleId: targetModuleId,
             name: name.trim(),
-            templateId,
-            instanceTypeId,
-            diskSize
+            templateId: templateId,
+            instanceTypeId: instanceTypeId,
+            diskSize: diskSize
         });
 
         return res.status(201).json({
@@ -98,12 +89,13 @@ router.post("/create", requireRole("teacher", "admin"), async (req: Request, res
         if (error instanceof ServiceError) {
             return res.status(error.status).json({ error: error.message });
         }
-        console.error("Unhandled error in POST /api/vms:", error);
+        console.error("Unhandled error in POST /api/exoscale/create:", error);
         return res.status(500).json({ error: "Ein interner Serverfehler ist aufgetreten." });
     }
 });
 
-router.get("/vms", async (req: Request<{}, {}, {}, GetVmsQuery>, res: Response) => {
+
+router.get("/vms", async (req: Request, res: Response) => {
     try {
         const vms = await getVms(req.user!, req.query);
         return res.status(200).json({ vms });
@@ -111,7 +103,7 @@ router.get("/vms", async (req: Request<{}, {}, {}, GetVmsQuery>, res: Response) 
         if (error instanceof ServiceError) {
             return res.status(error.status).json({ error: error.message });
         }
-        console.error("Unhandled error in GET /api/vms:", error);
+        console.error("Unhandled error in GET /api/exoscale/vms:", error);
         return res.status(500).json({ error: "Ein interner Serverfehler ist aufgetreten." });
     }
 });
@@ -159,10 +151,11 @@ router.put("/:uuid/start", async (req: Request<{ uuid: string }>, res: Response)
         if (error instanceof ServiceError) {
             return res.status(error.status).json({ error: error.message });
         }
-        console.error("Unhandled error in PUT /api/vms/:uuid/start:", error);
+        console.error("Unhandled error in PUT /api/exoscale/:uuid/start:", error);
         return res.status(500).json({ error: "Ein interner Serverfehler ist aufgetreten." });
     }
 });
+
 
 router.put("/:uuid/stop",async (req: Request<{ uuid: string }>, res: Response) => {
     try{
@@ -181,7 +174,7 @@ router.put("/:uuid/stop",async (req: Request<{ uuid: string }>, res: Response) =
         if (error instanceof ServiceError) {
             return res.status(error.status).json({ error: error.message });
         }
-        console.error("Unhandled error in PUT /api/{uuid}/stop:", error);
+        console.error("Unhandled error in PUT /exoscale/:uuid/stop:", error);
         return res.status(500).json({ error: "Ein interner Serverfehler ist aufgetreten." });
     }
 });
