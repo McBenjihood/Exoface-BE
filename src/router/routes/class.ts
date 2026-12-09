@@ -41,7 +41,7 @@ router.use(authenticateJwt);
 router.delete("/deleteclasses", requireRole("admin","teacher"), async (req: Request, res: Response)=> {
     try {
         const className = req.body;
-        console.log(className.classname);
+        console.log("className", className.classname);
         if (!className) {
             return res.status(400).json({ error: "Body Leer" });
         }
