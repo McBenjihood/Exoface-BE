@@ -1,6 +1,11 @@
-import {Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn,} from "typeorm";
-import type { Relation } from "typeorm";
-import {ProvisionalUserCodeEntity} from "@/models/entities/ProvisionalUserCodeEntity.js";
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToOne,
+  JoinColumn,
+} from "typeorm";
+import { ProvisionalUserCodeEntity } from "@/models/entities/ProvisionalUserCodeEntity.js";
 
 export enum UserRole {
   TEACHER = "teacher",
@@ -43,5 +48,5 @@ export default class ProvisionalUserEntity {
       },
   )
   @JoinColumn({ name: "userCodeId" })
-  userCode!: Relation<ProvisionalUserCodeEntity>;
+  userCode!: ProvisionalUserCodeEntity;
 }

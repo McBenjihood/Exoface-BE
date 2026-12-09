@@ -1,5 +1,4 @@
-import {Entity, JoinColumn, ManyToOne, PrimaryColumn} from "typeorm";
-import type { Relation } from "typeorm";
+import { Entity, PrimaryColumn, ManyToOne, JoinColumn } from "typeorm";
 import ModuleEntity from "@/models/entities/ModuleEntity.js";
 import UserEntity from "@/models/entities/UserEntity.js";
 
@@ -13,9 +12,9 @@ export default class UserModuleEntity {
 
     @ManyToOne(() => ModuleEntity, (module) => module.userModules, { onDelete: "CASCADE" })
     @JoinColumn({ name: "moduleId" })
-    module!: Relation<ModuleEntity>;
+    module!: ModuleEntity;
 
     @ManyToOne(() => UserEntity, (user) => user.userModules, { onDelete: "CASCADE" })
     @JoinColumn({ name: "userId" })
-    user!: Relation<UserEntity>;
+    user!: UserEntity;
 }

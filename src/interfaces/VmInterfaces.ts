@@ -1,3 +1,4 @@
+import type {Template} from "@exoscale/sdk";
 
 export interface CreateVmParams {
     targetUserId: number;
@@ -45,7 +46,7 @@ export interface VmSummary {
     uuid: string;
     name: string;
     state: string;
-    publicIp: string | null;
+    publicIp?: string | null;
     diskSize: number;
     instanceType: InstanceTypeInfo;
     template: TemplateInfo;

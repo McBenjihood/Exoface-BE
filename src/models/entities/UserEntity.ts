@@ -1,4 +1,4 @@
-import {Column, Entity, OneToMany, PrimaryGeneratedColumn} from "typeorm";
+import {Entity, PrimaryGeneratedColumn, Column, OneToMany} from "typeorm";
 import VmEntity from "@/models/entities/VmEntity.js";
 import UserModuleEntity from "@/models/entities/UserModuleEntity.js";
 import UserClassEntity from "@/models/entities/UserClassEntity.js";
