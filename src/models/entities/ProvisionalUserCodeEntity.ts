@@ -1,4 +1,5 @@
-import { Column, Entity, OneToOne, PrimaryGeneratedColumn } from "typeorm";
+import {Column, Entity, OneToOne, PrimaryGeneratedColumn} from "typeorm";
+import type { Relation } from "typeorm";
 import ProvisionalUserEntity from "@/models/entities/ProvisionalUserEntity.js";
 
 @Entity({ name: "ProvisionalUserCode" })
@@ -19,5 +20,5 @@ export class ProvisionalUserCodeEntity {
     expiredAt!: number;
 
     @OneToOne(() => ProvisionalUserEntity, (user) => user.userCode)
-    provisionalUser!: ProvisionalUserEntity;
+    provisionalUser!: Relation<ProvisionalUserEntity>;
 }
