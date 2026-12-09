@@ -25,5 +25,5 @@ export class SshKeyEntity {
     privatekey!: string;
 
     @Column({ type: "int", unsigned: true, default: () => "(UNIX_TIMESTAMP())" })
-    expiredAt!: number;
+    createdAt!: number;
 }
