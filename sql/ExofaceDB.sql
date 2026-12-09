@@ -84,6 +84,16 @@ CREATE TABLE ProvisionalUser
     FOREIGN KEY (userCodeId) REFERENCES ProvisionalUserCode (userCodeId) ON DELETE CASCADE
 );
 
+CREATE TABLE SSHKeys
+(
+    sshkeyId    INT AUTO_INCREMENT PRIMARY KEY,
+    userId      INT UNSIGNED NOT NULL UNIQUE,
+    name        VARCHAR(50) NOT NULL,
+    publickey   TEXT NOT NULL,
+    privatekey  TEXT NOT NULL,
+    createdAt   INT UNSIGNED NOT NULL DEFAULT (UNIX_TIMESTAMP()),
+    FOREIGN KEY (userId) REFERENCES User(userId) ON DELETE CASCADE
+);
 
 
 USE ExofaceDB;

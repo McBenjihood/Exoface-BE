@@ -1,7 +1,9 @@
-import {Entity, PrimaryGeneratedColumn, Column, OneToMany} from "typeorm";
+import {Entity, PrimaryGeneratedColumn, Column, OneToMany, OneToOne} from "typeorm";
 import VmEntity from "@/models/entities/VmEntity.js";
 import UserModuleEntity from "@/models/entities/UserModuleEntity.js";
 import UserClassEntity from "@/models/entities/UserClassEntity.js";
+import { SshKeyEntity } from "@/models/entities/SSHKeyEntity.js";
+
 
 @Entity({ name: "User" })
 export default class UserEntity {
@@ -38,4 +40,7 @@ export default class UserEntity {
 
     @OneToMany(() => UserClassEntity, (uc) => uc.user)
     userClasses!: UserClassEntity[];
+
+    @OneToOne(() => SshKeyEntity, (sshKey) => sshKey.user)
+    sshKey?: SshKeyEntity;
 }
