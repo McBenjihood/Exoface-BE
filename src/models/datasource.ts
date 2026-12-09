@@ -1,8 +1,7 @@
 import "reflect-metadata"
 import { DataSource } from "typeorm"
 import * as dotenv from 'dotenv';
-import TeacherEntity from '@/models/entities/TeacherEntity.js'
-import TeacherModulesEntity from '@/models/entities/TeacherModuleEntity.js'
+
 import UserEntity from "@/models/entities/UserEntity.js";
 import ClassEntity from "@/models/entities/ClassEntity.js";
 import ClassModuleEntity from "@/models/entities/ClassModuleEntity.js";
@@ -23,5 +22,5 @@ export const AppDataSource = new DataSource({
     username: process.env.DB_USER || "",
     password: process.env.DB_PASSWORD || "",
     database: process.env.DB_NAME || "",
-    entities: [TeacherEntity, TeacherModulesEntity, UserEntity, ClassEntity, ClassModuleEntity, ModuleEntity, UserModuleEntity, ProvisionalUserEntity, ProvisionalUserCodeEntity, VmEntity, UserClassEntity],
+    entities: [UserEntity, ClassEntity, ClassModuleEntity, ModuleEntity, UserModuleEntity, ProvisionalUserEntity, ProvisionalUserCodeEntity, VmEntity, UserClassEntity],
 })

@@ -1,9 +1,7 @@
 import UserEntity from "@/models/entities/UserEntity.js"
 import UserModuleEntity from "@/models/entities/UserModuleEntity.js"
 import ModuleEntity from "@/models/entities/ModuleEntity.js"
-import teacherid from "@/router/routes/module.js"
 import {AppDataSource} from "@/models/datasource.js";
-import type { Response } from "express";
 import { In } from "typeorm";
 
 const UserRepository = AppDataSource.getRepository(UserEntity);
