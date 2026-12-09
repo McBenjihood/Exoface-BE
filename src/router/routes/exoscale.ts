@@ -1,13 +1,14 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
 import {
-    createVm, deleteVm,
+    createVm,
     getInstanceTypes,
     getTemplates,
     getVms,
     resetVm,
     startVm,
-    stopVm
+    stopVm,
+    deleteVm
 } from "@/services/VmService.js";
 import {authenticateJwt, requireRole} from "@/middleware/authMiddleware.js";
 import {ServiceError} from "@/errors/ServiceError.js";
@@ -202,7 +203,7 @@ router.delete("/:uuid/delete",async (req: Request<{ uuid: string }>, res: Respon
         if (error instanceof ServiceError) {
             return res.status(error.status).json({ error: error.message });
         }
-        console.error("Unhandled error in DELETE /api/{uuid}/delete:", error);
+        console.error("Unhandled error in PUT /api/{uuid}/stop:", error);
         return res.status(500).json({ error: "Ein interner Serverfehler ist aufgetreten." });
     }
 });
