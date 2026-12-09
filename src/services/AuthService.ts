@@ -77,40 +77,40 @@ export async function verifyUserRegister(res: Response, email: string, otp: stri
         const timestampInSeconds = Math.floor(Date.now() / 1000);
         if (provUserCodeEntity.enabled && provUserCodeEntity.expiredAt > timestampInSeconds) {
             if (await bcrypt.compare(otp,provUserCodeEntity.code)){
-                const klasse = provUserEntity.class
+                const classVar = provUserEntity.class
                     ? await findOrCreateClass(provUserEntity.class)
                     : null;
 
+                const userEntity = new UserEntity(
+                    provUserEntity.name,
+                    provUserEntity.surname,
+                    provUserEntity.email,
+                    await bcrypt.hash(password, 10),
+                    provUserEntity.role,
+                );
+
                 await AppDataSource.transaction(async (transactionalEntityManager) => {
-                    const userEntity = new UserEntity(
-                        provUserEntity.name,
-                        provUserEntity.surname,
-                        provUserEntity.email,
-                        await bcrypt.hash(password, 10),
-                        provUserEntity.role,
-                    );
                     await transactionalEntityManager.save(userEntity);
                     await transactionalEntityManager.remove(provUserEntity);
-
-
-
                 });
+
                 const className = provUserEntity.class
                 let classEntity = await ClassRepository.findOneBy({ name: className });
-                let userEntityforId = await UserRepository.findOneBy({ email: provUserEntity.email });
+                let userEntityForId = await UserRepository.findOneBy({ email: provUserEntity.email });
                 console.log(classEntity);
-                console.log(userEntityforId);
-                if (!classEntity || !userEntityforId) {
+                console.log(userEntityForId);
+                if (!classEntity || !userEntityForId) {
                     throw new Error("Id not found");
                 }
 
-                const userclassentity = new UserClassEntity();
-                userclassentity.userId = userEntityforId.userId;
-                userclassentity.classId = classEntity.classId;
+                const userClassEntity = new UserClassEntity();
+                userClassEntity.userId = userEntityForId.userId;
+                userClassEntity.classId = classEntity.classId;
 
-                await UserclassRepository.save(userclassentity);
+                await UserclassRepository.save(userClassEntity);
                 return res.status(200).json({
-                    message: "User registered successfully."
+                    message: "User registered successfully.",
+                    token: createJWT(userEntity)
                 });
             }
         }
