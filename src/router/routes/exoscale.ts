@@ -1,7 +1,7 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
 import {
-    createVm,
+    createVm, deleteVm,
     getInstanceTypes,
     getTemplates,
     getVms,
@@ -182,6 +182,27 @@ router.put("/:uuid/stop",async (req: Request<{ uuid: string }>, res: Response) =
             return res.status(error.status).json({ error: error.message });
         }
         console.error("Unhandled error in PUT /api/{uuid}/stop:", error);
+        return res.status(500).json({ error: "Ein interner Serverfehler ist aufgetreten." });
+    }
+});
+router.delete("/:uuid/delete",async (req: Request<{ uuid: string }>, res: Response) => {
+    try{
+        const { uuid } = req.params;
+
+        if (!uuid || !UUID_REGEX.test(uuid)) {
+            return res.status(400).json({ error: "Ungültiges UUID-Format." });
+        }
+
+        await deleteVm(uuid, req.user!);
+
+        return res.status(200).json({
+            message: "VM wurde erfolgreich gelöscht."
+        });
+    }catch(error: any){
+        if (error instanceof ServiceError) {
+            return res.status(error.status).json({ error: error.message });
+        }
+        console.error("Unhandled error in DELETE /api/{uuid}/delete:", error);
         return res.status(500).json({ error: "Ein interner Serverfehler ist aufgetreten." });
     }
 });

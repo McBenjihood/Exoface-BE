@@ -372,7 +372,17 @@ export async function stopVm(uuid: string, user: UserEntity): Promise<void> {
     try {
         await exoscaleClient.stopInstance({ id: vm.uuid });
     } catch (error: any) {
-        console.error("Exoscale error starting VM:", error);
-        throw new ServiceError(502, "Fehler beim Starten der VM beim Cloud-Provider.");
+        console.error("Exoscale error stopping VM:", error);
+        throw new ServiceError(502, "Fehler beim Stoppen der VM beim Cloud-Provider.");
+    }
+}
+export async function deleteVm(uuid: string, user: UserEntity): Promise<void>
+{
+    const vm = await getAndAuthorizeVm(uuid, user);
+    try {
+        await exoscaleClient.deleteInstance({ id: vm.uuid });
+    } catch (error: any) {
+        console.error("Exoscale error delete VM:", error);
+        throw new ServiceError(502, "Fehler beim löschen der VM beim Cloud-Provider.");
     }
 }
