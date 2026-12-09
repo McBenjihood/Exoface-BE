@@ -1,6 +1,4 @@
 import {AppDataSource} from "@/models/datasource.js";
-import type { Response } from "express";
-import { In } from "typeorm";
 import ClassEntity from "@/models/entities/ClassEntity.js";
 import UserEntity from "@/models/entities/UserEntity.js";
 import ProvisionalUserEntity, {UserRole} from "@/models/entities/ProvisionalUserEntity.js";
@@ -9,6 +7,7 @@ import UserClassEntity from "@/models/entities/UserClassEntity.js";
 const ClassRepository = AppDataSource.getRepository(ClassEntity);
 const UserClassRepository = AppDataSource.getRepository(UserClassEntity);
 const UserRepository = AppDataSource.getRepository(UserEntity);
+const ProvisionalUserRepository = AppDataSource.getRepository(ProvisionalUserEntity);
 
 export async function getClasses() {
     try {
@@ -67,27 +66,22 @@ export async function deleteClassWithItsStudents(className: string)
 }
 
 export async function getStudentsOfClass(className: string) {
-    const classEntity = await ClassRepository.findOneBy({ name: className });
-
-    const registrierte = classEntity
-        ? await AppDataSource.getRepository(UserEntity).find({
-            where: { classId: classEntity.classId, role: "student" }
-        })
-        : [];
-
-    const provisorische = await AppDataSource.getRepository(ProvisionalUserEntity).find({
+    const registeredStudents = await UserRepository.find({
+        where: { userClasses: { class: { name: className } }, role: UserRole.STUDENT }
+    });
+    const provisionalStudents = await ProvisionalUserRepository.find({
         where: { class: className, role: UserRole.STUDENT }
     });
 
     return [
-        ...registrierte.map(u => ({
+        ...registeredStudents.map(u => ({
             userId: u.userId,
             name: u.name,
             surname: u.surname,
             email: u.email,
             registriert: true
         })),
-        ...provisorische.map(p => ({
+        ...provisionalStudents.map(p => ({
             userId: null,
             name: p.name,
             surname: p.surname,

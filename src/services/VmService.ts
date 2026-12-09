@@ -206,7 +206,7 @@ export async function getVms(user: UserEntity, query: GetVmsQuery): Promise<VmSu
         where,
         relations: {
             user: true,
-            module: true
+            modules: true
         }
     });
 
@@ -265,11 +265,11 @@ export async function getVms(user: UserEntity, query: GetVmsQuery): Promise<VmSu
                 surname: vm.user.surname,
                 email: vm.user.email
             },
-            module: vm.module
+            module: vm.modules
                 ? {
-                    moduleId: vm.module.moduleId,
-                    shortcut: vm.module.shortcut,
-                    description: vm.module.description
+                    moduleId: vm.modules.moduleId,
+                    shortcut: vm.modules.shortcut,
+                    description: vm.modules.description
                 }
                 : null
         };
