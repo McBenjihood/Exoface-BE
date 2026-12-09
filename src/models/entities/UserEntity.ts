@@ -5,7 +5,7 @@ import UserClassEntity from "@/models/entities/UserClassEntity.js";
 
 @Entity({ name: "User" })
 export default class UserEntity {
-    constructor(name: String, surname: String, email: String, password: String, role: String) {
+    constructor(name: string, surname: string, email: string, password: string, role: string) {
         this.name = name;
         this.surname = surname;
         this.email = email;

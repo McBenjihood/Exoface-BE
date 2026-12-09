@@ -26,7 +26,11 @@ router.get("/showclasses",requireRole("teacher","admin"), async (req: Request, r
 
 router.get("/:name/students", requireRole("teacher","admin"), async (req: Request, res: Response) => {
     try {
-        const students = await getStudentsOfClass(req.params.name);
+        const {name} = req.params;
+        if (typeof name !== "string") {
+            return res.status(400).json({ error: "Klassenname fehlt." });
+        }
+        const students = await getStudentsOfClass(name);
 
         return res.status(200).json({
             message: "erfolgreich",

@@ -17,11 +17,12 @@
     "noUncheckedSideEffectImports": true,
     "skipLibCheck": true,
 
-    "noEmit": true,
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "noEmit": false,
 
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     },
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true
